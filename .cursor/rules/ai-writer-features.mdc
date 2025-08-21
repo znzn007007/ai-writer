@@ -1,0 +1,38 @@
+---
+description: Guidelines for implementing AI Writer features and components
+---
+
+# AI Writer Feature Implementation Guide
+
+Based on the [PRD](mdc:prd.md), implement the following components and features:
+
+## Core Components to Build
+
+1. **ModelSelector**: Select between deepseek and kimi models
+2. **TemplateSelector**: Choose from Article Outline, Email, Ad Copy templates
+3. **PromptBuilder**: Utility to construct prompts based on template and settings
+4. **AdvancedSettings**: Language, tone, and role configuration
+5. **ResultDisplay**: Show generated content with copy functionality
+
+## API Integration
+
+- Use OpenRouter API for model calls
+- Create API route in `src/app/api/` directory
+- Handle different templates with specific prompt formatting:
+  - Article Outline: "请以 {语言} 生成一份文章大纲，语气：{语气}，角色：{角色}，关键词：{关键词}，描述：{描述}"
+  - Email: "请写一封 {语气} 风格的邮件，语言：{语言}，由 {角色} 撰写，关键词：{关键词}，描述：{描述}"
+  - Ad Copy: "请生成一段广告文案，语气：{语气}，语言：{语言}，角色：{角色}，关键词：{关键词}，描述：{描述}"
+
+## UI Layout
+
+- Left panel: Input controls (model, keywords, description, template, settings)
+- Right panel: Generated content display
+- Use shadcn/ui components: Select, Input, Textarea, Button, Card
+- Responsive design with proper spacing
+
+## State Management
+
+- Use React hooks (useState, useEffect) for local state
+- Consider form validation for required fields
+- Handle loading states during API calls
+- Implement error handling with user-friendly messages

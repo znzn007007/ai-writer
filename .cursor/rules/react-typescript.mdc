@@ -1,0 +1,35 @@
+---
+globs: *.tsx,*.ts
+---
+
+# React & TypeScript Development Guidelines
+
+## Component Standards
+
+- Use React 19 features and patterns
+- Prefer functional components with hooks
+- Use TypeScript interfaces for props and state
+- Export components as default exports
+- Use PascalCase for component names
+
+## File Organization
+
+- Components go in `@/components/` directory
+- UI components from shadcn/ui go in `@/components/ui/`
+- Custom hooks go in `@/hooks/`
+- Utilities go in `@/lib/`
+- Use the configured import aliases from [components.json](mdc:components.json)
+
+## Styling
+
+- Use Tailwind CSS 4 classes
+- Use the `cn()` utility from [src/lib/utils.ts](mdc:src/lib/utils.ts) for conditional classes
+- Follow shadcn/ui New York style conventions
+- Use CSS variables for theme colors
+
+## Code Quality
+
+- Always use semicolons
+- Use proper TypeScript types
+- Prefer const assertions where appropriate
+- Use meaningful variable and function names

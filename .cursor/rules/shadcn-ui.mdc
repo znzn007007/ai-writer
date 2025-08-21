@@ -1,0 +1,39 @@
+---
+globs: src/components/ui/**/*.tsx
+---
+
+# shadcn/ui Component Guidelines
+
+## Component Usage
+
+- Use shadcn/ui components from `@/components/ui/`
+- Follow the New York style conventions
+- Components are configured with:
+  - Base color: Neutral
+  - CSS variables enabled
+  - Lucide icons
+  - RSC (React Server Components) support
+
+## Installation
+
+- Add new components with: `npx shadcn@latest add <component-name>`
+- Components will be installed to `@/components/ui/`
+- Use the `cn()` utility from [src/lib/utils.ts](mdc:src/lib/utils.ts) for styling
+
+## Key Components for AI Writer
+
+- **Select**: For model and template selection
+- **Input**: For keywords input
+- **Textarea**: For description input
+- **Button**: For generate action
+- **Card**: For result display
+- **Badge**: For status indicators
+- **Alert**: For error messages
+- **Skeleton**: For loading states
+
+## Customization
+
+- Extend components by adding className props
+- Use Tailwind classes for additional styling
+- Maintain consistency with the design system
+- Follow accessibility best practices built into components

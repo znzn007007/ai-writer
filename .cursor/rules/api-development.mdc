@@ -1,0 +1,49 @@
+---
+globs: src/app/api/**/*.ts
+---
+
+# API Development Guidelines
+
+## Next.js App Router API Routes
+
+- Use the new App Router API format in `src/app/api/`
+- Export named functions: `GET`, `POST`, `PUT`, `DELETE`
+- Use `NextRequest` and `NextResponse` types
+- Handle errors gracefully with appropriate HTTP status codes
+
+## OpenRouter Integration
+
+- Store API key in environment variables (`OPENROUTER_API_KEY`)
+- Use proper headers for OpenRouter API calls
+- Handle rate limiting and API errors
+- Validate request data before making API calls
+
+## Response Format
+
+```typescript
+// Success response
+{
+  success: true,
+  data: {
+    content: string,
+    model: string,
+    template: string
+  }
+}
+
+// Error response
+{
+  success: false,
+  error: {
+    message: string,
+    code?: string
+  }
+}
+```
+
+## Security
+
+- Validate all input data
+- Sanitize user inputs
+- Use proper CORS settings if needed
+- Don't expose sensitive information in error messages
