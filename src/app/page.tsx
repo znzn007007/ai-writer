@@ -1,103 +1,129 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import ModelSelector from "@/components/ModelSelector";
+import TemplateSelector from "@/components/TemplateSelector";
+import InputForm from "@/components/InputForm";
+import AdvancedSettings from "@/components/AdvancedSettings";
+import ResultDisplay from "@/components/ResultDisplay";
+import { buildPrompt } from "@/lib/PromptBuilder";
+import { generateContent } from "@/lib/api";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  // 状态管理
+  const [model, setModel] = useState("deepseek/deepseek-r1-0528:free");
+  const [template, setTemplate] = useState("article-outline");
+  const [keywords, setKeywords] = useState("");
+  const [description, setDescription] = useState("");
+  const [language, setLanguage] = useState("chinese");
+  const [tone, setTone] = useState("formal");
+  const [role, setRole] = useState("");
+  const [result, setResult] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  const handleGenerate = async () => {
+    if (!keywords.trim() || !description.trim()) {
+      setError("请填写关键词和描述");
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const prompt = buildPrompt({
+        template,
+        language,
+        tone,
+        role: role || "写作助手",
+        keywords,
+        description,
+      });
+
+      console.log("Generated prompt:", prompt);
+
+      // 调用真实的 OpenRouter API
+      const response = await generateContent({
+        model,
+        prompt,
+        template,
+      });
+
+      if (response.success && response.data) {
+        setResult(response.data.content);
+        console.log("API usage:", response.data.usage);
+      } else {
+        setError(response.error?.message || "生成失败");
+      }
+    } catch (err) {
+      setError("生成失败，请重试");
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* 顶部标题 */}
+      <header className="border-b">
+        <div className="container mx-auto px-4 py-6">
+          <h1 className="text-3xl font-bold text-center">
+            AI Writing Assistant Demo
+          </h1>
+          <p className="text-muted-foreground text-center mt-2">
+            选择模型，输入主题，生成专业内容
+          </p>
+        </div>
+      </header>
+
+      {/* 主体内容 */}
+      <main className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-[calc(100vh-200px)]">
+          {/* 左侧：输入控件 */}
+          <div className="space-y-6 overflow-y-auto pr-4">
+            <ModelSelector value={model} onValueChange={setModel} />
+
+            <InputForm
+              keywords={keywords}
+              description={description}
+              onKeywordsChange={setKeywords}
+              onDescriptionChange={setDescription}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+
+            <TemplateSelector value={template} onValueChange={setTemplate} />
+
+            <AdvancedSettings
+              language={language}
+              tone={tone}
+              role={role}
+              onLanguageChange={setLanguage}
+              onToneChange={setTone}
+              onRoleChange={setRole}
+            />
+
+            <Button
+              onClick={handleGenerate}
+              disabled={isLoading || !keywords.trim() || !description.trim()}
+              className="w-full"
+              size="lg"
+            >
+              {isLoading ? "正在生成..." : "生成内容"}
+            </Button>
+          </div>
+
+          {/* 右侧：结果展示 */}
+          <div className="overflow-y-auto min-h-0">
+            <ResultDisplay
+              content={result}
+              isLoading={isLoading}
+              error={error}
+            />
+          </div>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
